@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentFlow — Smart Rent Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #faf7f2;
+    --charcoal: #1a1a2e;
+    --gold: #c9a84c;
+    --gold-light: #e8c96e;
+    --slate: #4a5568;
+    --white: #ffffff;
+    --glass: rgba(255,255,255,0.08);
+    --glass-border: rgba(255,255,255,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--charcoal);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.4rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(26,26,46,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .nav-logo span { color: var(--white); }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold);
+    color: var(--charcoal) !important;
+    padding: 0.55rem 1.4rem;
+    border-radius: 40px;
+    font-weight: 500 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--gold-light) !important; transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-slideshow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    animation: slideShow 20s infinite;
+    transform: scale(1.06);
+    transition: transform 8s ease;
+  }
+  .slide:nth-child(1) { animation-delay: 0s; background-image: url('img3.png'); }
+  .slide:nth-child(2) { animation-delay: 5s; background-image: url('img4.png'); }
+  .slide:nth-child(3) { animation-delay: 10s; background-image: url('img2.png'); }
+  .slide:nth-child(4) { animation-delay: 15s; background-image: url('img3.png'); }
+
+  @keyframes slideShow {
+    0%   { opacity: 0; transform: scale(1.06); }
+    5%   { opacity: 1; transform: scale(1); }
+    25%  { opacity: 1; transform: scale(1); }
+    30%  { opacity: 0; transform: scale(1.06); }
+    100% { opacity: 0; transform: scale(1.06); }
+  }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(26,26,46,0.88) 0%,
+      rgba(26,26,46,0.60) 50%,
+      rgba(26,26,46,0.40) 100%
+    );
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 3rem;
+    max-width: 760px;
+    margin-left: 6vw;
+    animation: heroFadeUp 1s ease 0.3s both;
+  }
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    padding: 0.4rem 1rem;
+    border-radius: 40px;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 1.6rem;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.08;
+    margin-bottom: 1.5rem;
+    color: var(--white);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.72);
+    line-height: 1.7;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--charcoal);
+    padding: 0.85rem 2.2rem;
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.25s;
+    letter-spacing: 0.02em;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(201,168,76,0.35);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    padding: 0.85rem 2.2rem;
+    border-radius: 50px;
+    font-weight: 400;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.35);
+    transition: all 0.25s;
+    letter-spacing: 0.02em;
+  }
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  /* scroll indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: bounce 2.5s infinite;
+  }
+  .scroll-indicator::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(201,168,76,0.7), transparent);
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ─── STATS STRIP ─── */
+  .stats-strip {
+    background: var(--gold);
+    padding: 1.4rem 3rem;
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+    color: var(--charcoal);
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
+    margin-top: 0.25rem;
+  }
+
+  /* ─── FEATURES ─── */
+  .features {
+    padding: 7rem 3rem;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+  .features::before {
+    content: 'FEATURES';
+    position: absolute;
+    top: -1.5rem;
+    left: -1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 12rem;
+    font-weight: 900;
+    color: rgba(0,0,0,0.04);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+  .section-tag {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 0.8rem;
+  }
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--charcoal);
+    line-height: 1.2;
+  }
+  .section-header p {
+    color: var(--slate);
+    margin-top: 1rem;
+    font-size: 1rem;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .feature-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 2.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 50px rgba(0,0,0,0.1);
+  }
+  .feature-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .feature-card:hover::after { transform: scaleX(1); }
+
+  .feature-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.25));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.4rem;
+  }
+  .feature-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 0.7rem;
+  }
+  .feature-card p {
+    font-size: 0.9rem;
+    color: var(--slate);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ─── SHOWCASE (split) ─── */
+  .showcase {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 600px;
+    background: var(--charcoal);
+  }
+  .showcase-img {
+    position: relative;
+    overflow: hidden;
+  }
+  .showcase-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 6s ease;
+  }
+  .showcase-img:hover img { transform: scale(1.04); }
+  .showcase-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent, rgba(26,26,46,0.35));
+  }
+  .showcase-text {
+    padding: 5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .showcase-text .section-tag { text-align: left; }
+  .showcase-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 1.2rem;
+  }
+  .showcase-text p {
+    color: rgba(255,255,255,0.65);
+    line-height: 1.75;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    font-weight: 300;
+  }
+
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    margin-bottom: 2.5rem;
+  }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+  }
+  .checklist li::before {
+    content: '✓';
+    width: 22px; height: 22px;
+    background: rgba(201,168,76,0.2);
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* ─── HOW IT WORKS ─── */
+  .how-it-works {
+    padding: 7rem 3rem;
+    background: var(--cream);
+    position: relative;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 2.5rem;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    z-index: 0;
+  }
+  .step {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    padding: 0 1rem;
+  }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    width: 52px; height: 52px;
+    background: var(--gold);
+    color: var(--charcoal);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 auto 1.4rem;
+    box-shadow: 0 8px 20px rgba(201,168,76,0.35);
+  }
+  .step h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 0.6rem;
+  }
+  .step p {
+    font-size: 0.87rem;
+    color: var(--slate);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ─── CTA SECTION ─── */
+  .cta-section {
+    position: relative;
+    padding: 7rem 3rem;
+    text-align: center;
+    overflow: hidden;
+    background: var(--charcoal);
+  }
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('img1.png');
+    background-size: cover;
+    background-position: center 30%;
+    opacity: 0.18;
+    animation: subtleDrift 12s ease-in-out infinite alternate;
+  }
+  @keyframes subtleDrift {
+    from { transform: scale(1) translateY(0); }
+    to   { transform: scale(1.04) translateY(-10px); }
+  }
+  .cta-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,0.08) 0%, rgba(26,26,46,0.95) 70%);
+  }
+  .cta-content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .cta-content h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 1.2rem;
+  }
+  .cta-content h2 span { color: var(--gold); }
+  .cta-content p {
+    color: rgba(255,255,255,0.65);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #0f0f1e;
+    padding: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .footer-logo span { color: rgba(255,255,255,0.5); }
+  footer p {
+    color: rgba(255,255,255,0.3);
+    font-size: 0.82rem;
+  }
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .footer-links a {
+    color: rgba(255,255,255,0.35);
+    text-decoration: none;
+    font-size: 0.82rem;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ─── REVEAL ANIMATIONS ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero-content { margin-left: 1.5rem; padding: 0 1.5rem 0 0; }
+    .features, .how-it-works { padding: 4rem 1.5rem; }
+    .showcase { grid-template-columns: 1fr; }
+    .showcase-img { height: 260px; }
+    .showcase-text { padding: 3rem 1.5rem; }
+    .stats-strip { gap: 2rem; padding: 1.2rem 1.5rem; }
+    .cta-section { padding: 5rem 1.5rem; }
+    footer { flex-direction: column; text-align: center; }
+    .steps::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Rent<span>Flow</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#cta" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-slideshow">
+    <div class="slide"></div>
+    <div class="slide"></div>
+    <div class="slide"></div>
+    <div class="slide"></div>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Smart Rent Management Platform</div>
+    <h1>
+      Manage Your Properties<br>
+      <em>Without the Chaos.</em>
+    </h1>
+    <p>RentFlow replaces spreadsheets and manual follow-ups with a beautiful portal — automated SMS reminders, instant receipts, and full payment visibility for landlords and agents.</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">Start Free Trial</a>
+      <a href="#features" class="btn-secondary">See Features</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">scroll</div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">Automated Reminders</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">0</div>
+    <div class="stat-label">Spreadsheets Needed</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">Tenants Supported</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">24/7</div>
+    <div class="stat-label">Portal Access</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-header reveal">
+    <div class="section-tag">Everything You Need</div>
+    <h2>Built for How Landlords<br>Actually Work</h2>
+    <p>From rent tracking to automated SMS, every feature is designed around your real workflow.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">🏠</div>
+      <h3>Property & Tenant Portal</h3>
+      <p>A clean, professional dashboard to manage all your properties, tenants, and units in one place. No more hunting through spreadsheet rows.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📲</div>
+      <h3>Automated SMS Reminders</h3>
+      <p>Initial and follow-up rent reminders sent automatically every single month.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🧾</div>
+      <h3>Instant Digital Receipts</h3>
+      <p>Every payment automatically generates a receipt and delivers it straight to your tenant's phone. Professional, timestamped, and stored forever.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">💰</div>
+      <h3>Payment Tracking</h3>
+      <p>Track full, partial, and pending payments with complete history. Know exactly who owes what and when — at a glance.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <h3>Balance & Arrears View</h3>
+      <p>See outstanding balances and accumulating arrears for every tenant in real time. No more end-of-month surprises.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔒</div>
+      <h3>Secure Multi-Landlord Access</h3>
+      <p>Each landlord gets their own private portal with secure login. An admin panel keeps everything running smoothly behind the scenes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE SPLIT -->
+<section class="showcase" id="about">
+  <div class="showcase-img">
+    <img src="img3.png" alt="Apartment building" loading="lazy">
+    <div class="showcase-img-overlay"></div>
+  </div>
+  <div class="showcase-text">
+    <div class="section-tag">Why RentFlow</div>
+    <h2>From Google Sheets to a System That Works</h2>
+    <p>Your current workflow relies on manual spreadsheet updates and chasing tenants. RentFlow preserves everything that works — including your n8n automations — and eliminates everything that doesn't.</p>
+    <ul class="checklist">
+      <li>Replaces Google Sheets with a structured database</li>
+      <li>All your n8n SMS workflows run unchanged</li>
+      <li>Mobile-friendly — manage from anywhere</li>
+      <li>Works for both web and mobile (iOS & Android)</li>
+      <li>Runs on your own server — your data, your control</li>
+    </ul>
+    <a href="#cta" class="btn-primary">Get Early Access</a>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="section-header reveal">
+    <div class="section-tag">Simple by Design</div>
+    <h2>Up and Running in Four Steps</h2>
+    <p>No technical headaches. We handle the setup; you handle your properties.</p>
+  </div>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">1</div>
+      <h3>Create Your Account</h3>
+      <p>Sign up as a landlord or agent. Your private portal is ready instantly.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">2</div>
+      <h3>Add Properties & Tenants</h3>
+      <p>Import your tenant list or add them one by one. Set rent amounts and due dates.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">3</div>
+      <h3>Reminders Go Out Automatically</h3>
+      <p>On schedule, every month — tenants receive SMS reminders without you lifting a finger.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">4</div>
+      <h3>Record Payments & Send Receipts</h3>
+      <p>Log a payment in seconds. A receipt SMS fires automatically to the tenant.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-bg"></div>
+  <div class="cta-overlay"></div>
+  <div class="cta-content reveal">
+    <div class="section-tag" style="color:var(--gold); margin-bottom:1rem;">Ready to Simplify?</div>
+    <h2>Stop Managing Rent.<br><span>Start Owning It.</span></h2>
+    <p>Join landlords who've left the spreadsheet chaos behind. RentFlow gives you a professional system that works as hard as you do.</p>
+    <a href="mailto:hello@rentflow.app" class="btn-primary" style="font-size:1rem; padding:1rem 2.6rem;">Request Early Access →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Rent<span>Flow</span></div>
+  <p>© 2026 RentFlow. All rights reserved.</p>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Staggered feature card delays
+document.querySelectorAll('.feature-card.reveal').forEach((card, i) => {
+  card.style.transitionDelay = `${i * 0.1}s`;
+});
+document.querySelectorAll('.step.reveal').forEach((step, i) => {
+  step.style.transitionDelay = `${i * 0.15}s`;
+});
+
+// Nav scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 60) {
+    nav.style.background = 'rgba(15,15,30,0.97)';
+  } else {
+    nav.style.background = 'rgba(26,26,46,0.85)';
+  }
+});
+</script>
+</body>
+</html>
